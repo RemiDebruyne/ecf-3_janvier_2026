@@ -15,12 +15,12 @@
 
 ## CATALOG_SERVICE
 
-- `/Books`
+- `/Books`: Récupère tous les livres
   - **Verb:** `GET`
   - **Response:** `200: OK`
   - **Response type:** `List<BookDto>`
 
-- `/Books/{id}`
+- `/Books/{id}`: Récupère un livre par Id
   - **Verb:** `GET`
   - **Route Parameters:**
     - `id: Guid`
@@ -29,28 +29,28 @@
     - `404: NotFound`
   - **Response type:** `BookDto`
 
-- `/Books/search`
+- `/Books/search`: Récupère une liste de livres dont le titre, l'autheur ou l'ISBN contient `term`
   - **Verb:** `GET`
   - **Query Parameters:**
     - `term: string`
   - **Response:** `200: OK`
   - **Response type:** `List<BookDto>`
 
-- `/Books/category/{category}`
+- `/Books/category/{category}`: Récupère tous les livres d'une catégorie
   - **Verb:** `GET`
   - **Route Parameters:**
     - `category: string`
   - **Response:** `200: OK`
   - **Response type:** `List<BookDto>`
 
-- `/Books`
+- `/Books`: Créer un livre
   - **Verb:** `POST`
   - **Body:**
     - `CreateBookDto`
   - **Response:** `201: Created`
   - **Response type:** `BookDto`
 
-- `/Books/{id}`
+- `/Books/{id}`: Update un livre
   - **Verb:** `PUT`
   - **Route Parameters:**
     - `id: Guid`
@@ -61,7 +61,7 @@
     - `404: NotFound`
   - **Response type:** `BookDto`
 
-- `/Books/{id}`
+- `/Books/{id}`: Supprime un livre
   - **Verb:** `DELETE`
   - **Route Parameters:**
     - `id: Guid`
@@ -70,7 +70,7 @@
     - `404: NotFound`
   - **Response type:** `void`
 
-- `/Books/{id}/decrement-availability`
+- `/Books/{id}/decrement-availability`: Décrémente la disponibilité d'un livre
   - **Verb:** `POST`
   - **Route Parameters:**
     - `id: Guid`
@@ -79,7 +79,7 @@
     - `400: BadRequest`
   - **Response type:** `void`
 
-- `/Books/{id}/increment-availability`
+- `/Books/{id}/increment-availability`: Incrémente la disponibilité d'un livre
   - **Verb:** `POST`
   - **Route Parameters:**
     - `id: Guid`
@@ -90,12 +90,12 @@
 
 ## LOAN_SERVICE
 
-- `/Loans`
+- `/Loans`: Récupère tous les emprunts
   - **Verb:** GET
   - **Response:** `200: OK`
   - **Type:** `List<LoanDto>`
 
-- `/Loans/{id}`
+- `/Loans/{id}`: Récupère un emprunt par Id
   - **Verb:** GET
   - **Route Parameters:**
     - `id: Guid`
@@ -104,26 +104,26 @@
     - `404: NotFound`
   - **Type:** `LoanDto`
 
-- `/Loans/user/{userId}`
+- `/Loans/user/{userId}`: Récupère tous les emprunts d'un utilisateur par Id d'utilisateur
   - **Verb:** GET
   - **Route Parameters:**
     - `userId: Guid`
   - **Response:** `200: OK`
   - **Type:** `List<LoanDto>`
 
-- `/Loans/overdue`
+- `/Loans/overdue`:  Récupère la liste des emprunts dont la date de retour est dépassée
   - **Verb:** GET
   - **Response:** `501: Not Implemented`
   - **Type:** `List<LoanDto>`
 
-- `/Loans`
+- `/Loans`: Créer un emprunt
   - **Verb:** POST
   - **Body:**
     - `CreateLoanDto`
   - **Response:** `501: Not Implemented`
   - **Type:** `LoanDto`
 
-- `/Loans/{id}/return`
+- `/Loans/{id}/return`: Update un emprunt
   - **Verb:** PUT
   - **Route Parameters:**
     - `id: Guid`
@@ -132,13 +132,13 @@
 
 ## USER_SERVICE
 
-- `/Users`
+- `/Users`: Récupère tous les utilisateurs
   - **Verb:** `GET`
   - **Authorization:** `Admin, Librarian`
   - **Response:** `200: OK`
   - **Type:** `List<UserDto>`
 
-- `/Users/{id}`
+- `/Users/{id}`: Récupère un utilisateur par Id
   - **Verb:** `GET`
   - **Authorization:** `Authenticated`
   - **Route Parameters:**
@@ -148,7 +148,7 @@
     - `404: NotFound`
   - **Type:** `UserDto`
 
-- `/Users/register`
+- `/Users/register`: Créer un utilisateur 
   - **Verb:** `POST`
   - **Authorization:** `Anonymous`
   - **Body:**
@@ -158,7 +158,7 @@
     - `400: BadRequest`
   - **Type:** `UserDto`
 
-- `/Users/login`
+- `/Users/login`: Authentifie un utilisateur
   - **Verb:** `POST`
   - **Authorization:** `Anonymous`
   - **Body:**
@@ -168,7 +168,7 @@
     - `401: Unauthorized`
   - **Type:** `LoginResponseDto`
 
-- `/Users/{id}`
+- `/Users/{id}`: Update un utilisateur
   - **Verb:** `PUT`
   - **Authorization:** `Authenticated`
   - **Route Parameters:**
@@ -180,7 +180,7 @@
     - `404: NotFound`
   - **Type:** `UserDto`
 
-- `/Users/{id}`
+- `/Users/{id}`: Supprime un utilisateur
   - **Verb:** `DELETE`
   - **Authorization:** `Admin`
   - **Route Parameters:**

@@ -123,11 +123,11 @@
   - **Response:** `200: OK`
   - **Type:** `LoanDto`
 
-- `/Loans/{id}/return`: Update un emprunt
+- `/Loans/{id}/return`: Retourne un emprunt
   - **Verb:** PUT
   - **Route Parameters:**
     - `id: Guid`
-  - **Response:** `501: Not Implemented`
+  - **Response:** `200: OK`
   - **Type:** `LoanDto`
 
 ## USER_SERVICE

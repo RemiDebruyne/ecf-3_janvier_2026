@@ -8,13 +8,6 @@ namespace BookHub.LoanService.Api.Controllers;
 [Route("api/[controller]")]
 public class LoansController(ILoanService loanService) : ControllerBase
 {
-    private readonly ILoanService _loanService;
-
-    public LoansController(ILoanService loanService)
-    {
-        _loanService = loanService;
-    }
-
     [HttpGet]
     public async Task<ActionResult<IEnumerable<LoanDto>>> GetAll(CancellationToken cancellationToken)
     {
@@ -55,6 +48,8 @@ public class LoansController(ILoanService loanService) : ControllerBase
     [HttpPut("{id:guid}/return")]
     public async Task<ActionResult<LoanDto>> Return(Guid id, CancellationToken cancellationToken)
     {
-        return StatusCode(501, "Not implemented");
+        var loan = await loanService.ReturnLoanAsync(id, cancellationToken);
+
+        return Ok(loan);
     }
 }

@@ -1,6 +1,8 @@
 using BookHub.LoanService.Domain.Entities;
 using BookHub.LoanService.Domain.Ports;
 using BookHub.Shared.DTOs;
+using Microsoft.EntityFrameworkCore.Query;
+using System.Threading.Tasks;
 
 namespace BookHub.LoanService.Application.Services;
 
@@ -17,17 +19,11 @@ public interface ILoanService
 }
 
 public class LoanService(
-        ILoanRepository repository,
-        ICatalogServiceClient catalogClient,
-        IUserServiceClient userClient,
+    ILoanRepository repository,
+    ICatalogServiceClient catalogClient,
+    IUserServiceClient userClient,
     ILogger<LoanService> logger) : ILoanService
-    {
-        _repository = repository;
-        _catalogClient = catalogClient;
-        _userClient = userClient;
-        _logger = logger;
-    }
-
+{
     public async Task<IEnumerable<LoanDto>> GetAllLoansAsync(CancellationToken cancellationToken = default)
     {
         var loans = await repository.GetAllAsync(cancellationToken);
@@ -64,16 +60,9 @@ public class LoanService(
             throw new InvalidOperationException($"User cannot borrow more than 5 books. Current book borrowed : {currentLoansCount}");
         }
 
-
-
         BookDto? book = await catalogClient.GetBookAsync(dto.BookId, cancellationToken) ?? throw new InvalidOperationException($"An error occured while getting book: {dto.BookId}");
 
         LoanDto? activeLoan = await GetActiveByBookIdAsync(dto.BookId, cancellationToken) ?? throw new InvalidOperationException($"Book {dto.BookId} is already borrowed");
-
-        if (activeLoan is not null)
-        {
-            ;
-        }
 
         bool IsBookAvailable = await catalogClient.DecrementAvailabilityAsync(dto.BookId, cancellationToken);
 
@@ -85,12 +74,27 @@ public class LoanService(
         var loan = await repository.AddAsync(Loan.Create(dto.UserId, dto.BookId, book.Title, user.Email), cancellationToken);
 
         return MapToDto(loan);
-
     }
 
     public async Task<LoanDto?> ReturnLoanAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        Loan? loan = await repository.GetByIdAsync(id, cancellationToken) ?? throw new InvalidOperationException($"Not found loan: {id}");
+
+        loan.Return();
+
+        return MapToDto(await repository.UpdateAsync(loan, cancellationToken)); 
+
+    }
+    public async Task<LoanDto?> GetActiveByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default)
+    {
+        var loan = await repository.GetActiveByBookIdAsync(bookId, cancellationToken);
+
+        return loan == null ? null : MapToDto(loan);
+    }
+
+    public async Task<int> GetActiveLoansCountByUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await repository.GetActiveLoansCountByUserAsync(userId, cancellationToken);
     }
 
     private static LoanDto MapToDto(Loan loan) => new(
@@ -105,4 +109,5 @@ public class LoanService(
         (Shared.DTOs.LoanStatus)(int)loan.Status,
         loan.IsOverdue ? loan.CalculatePenalty() : loan.PenaltyAmount
     );
+
 }

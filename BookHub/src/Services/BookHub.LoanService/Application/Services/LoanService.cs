@@ -12,20 +12,15 @@ public interface ILoanService
     Task<IEnumerable<LoanDto>> GetOverdueLoansAsync(CancellationToken cancellationToken = default);
     Task<LoanDto> CreateLoanAsync(CreateLoanDto dto, CancellationToken cancellationToken = default);
     Task<LoanDto?> ReturnLoanAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<LoanDto?> GetActiveByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default);
+    Task<int> GetActiveLoansCountByUserAsync(Guid userId, CancellationToken cancellationToken = default);
 }
 
-public class LoanService : ILoanService
-{
-    private readonly ILoanRepository _repository;
-    private readonly ICatalogServiceClient _catalogClient;
-    private readonly IUserServiceClient _userClient;
-    private readonly ILogger<LoanService> _logger;
-
-    public LoanService(
+public class LoanService(
         ILoanRepository repository,
         ICatalogServiceClient catalogClient,
         IUserServiceClient userClient,
-        ILogger<LoanService> logger)
+    ILogger<LoanService> logger) : ILoanService
     {
         _repository = repository;
         _catalogClient = catalogClient;
@@ -35,19 +30,19 @@ public class LoanService : ILoanService
 
     public async Task<IEnumerable<LoanDto>> GetAllLoansAsync(CancellationToken cancellationToken = default)
     {
-        var loans = await _repository.GetAllAsync(cancellationToken);
+        var loans = await repository.GetAllAsync(cancellationToken);
         return loans.Select(MapToDto);
     }
 
     public async Task<LoanDto?> GetLoanByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var loan = await _repository.GetByIdAsync(id, cancellationToken);
+        var loan = await repository.GetByIdAsync(id, cancellationToken);
         return loan == null ? null : MapToDto(loan);
     }
 
     public async Task<IEnumerable<LoanDto>> GetLoansByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        var loans = await _repository.GetByUserIdAsync(userId, cancellationToken);
+        var loans = await repository.GetByUserIdAsync(userId, cancellationToken);
         return loans.Select(MapToDto);
     }
 
@@ -58,7 +53,37 @@ public class LoanService : ILoanService
 
     public async Task<LoanDto> CreateLoanAsync(CreateLoanDto dto, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        UserDto? user = await userClient.GetUserAsync(dto.UserId, cancellationToken) ?? throw new InvalidOperationException($"An error occured while getting user: {dto.UserId}");
+
+        int currentLoansCount = await GetActiveLoansCountByUserAsync(dto.UserId, cancellationToken);
+
+        if (currentLoansCount >= 5)
+        {
+            throw new InvalidOperationException($"User cannot borrow more than 5 books. Current book borrowed : {currentLoansCount}");
+        }
+
+
+
+        BookDto? book = await catalogClient.GetBookAsync(dto.BookId, cancellationToken) ?? throw new InvalidOperationException($"An error occured while getting book: {dto.BookId}");
+
+        LoanDto? activeLoan = await GetActiveByBookIdAsync(dto.BookId, cancellationToken) ?? throw new InvalidOperationException($"Book {dto.BookId} is already borrowed");
+
+        if (activeLoan is not null)
+        {
+            ;
+        }
+
+        bool IsBookAvailable = await catalogClient.DecrementAvailabilityAsync(dto.BookId, cancellationToken);
+
+        if (!IsBookAvailable)
+        {
+            throw new InvalidOperationException($"Book {dto.BookId} does not have any available coppy");
+        }
+
+        var loan = await repository.AddAsync(Loan.Create(dto.UserId, dto.BookId, book.Title, user.Email), cancellationToken);
+
+        return MapToDto(loan);
+
     }
 
     public async Task<LoanDto?> ReturnLoanAsync(Guid id, CancellationToken cancellationToken = default)

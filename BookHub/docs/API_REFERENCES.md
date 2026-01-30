@@ -111,7 +111,7 @@
   - **Response:** `200: OK`
   - **Type:** `List<LoanDto>`
 
-- `/Loans/overdue`:  Récupère la liste des emprunts dont la date de retour est dépassée
+- `/Loans/overdue`: Récupère la liste des emprunts dont la date de retour est dépassée
   - **Verb:** GET
   - **Response:** `501: Not Implemented`
   - **Type:** `List<LoanDto>`
@@ -120,7 +120,7 @@
   - **Verb:** POST
   - **Body:**
     - `CreateLoanDto`
-  - **Response:** `501: Not Implemented`
+  - **Response:** `200: OK`
   - **Type:** `LoanDto`
 
 - `/Loans/{id}/return`: Update un emprunt
@@ -148,7 +148,7 @@
     - `404: NotFound`
   - **Type:** `UserDto`
 
-- `/Users/register`: Créer un utilisateur 
+- `/Users/register`: Créer un utilisateur
   - **Verb:** `POST`
   - **Authorization:** `Anonymous`
   - **Body:**

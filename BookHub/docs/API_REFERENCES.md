@@ -113,7 +113,7 @@
 
 - `/Loans/overdue`: Récupère la liste des emprunts dont la date de retour est dépassée
   - **Verb:** GET
-  - **Response:** `501: Not Implemented`
+  - **Response:** `200: OK`
   - **Type:** `List<LoanDto>`
 
 - `/Loans`: Créer un emprunt

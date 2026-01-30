@@ -48,7 +48,9 @@ public class LoanService(
 
     public async Task<IEnumerable<LoanDto>> GetOverdueLoansAsync(CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var loans = await repository.GetOverdueLoansAsync();
+
+        return loans.Select(MapToDto);
     }
 
     public async Task<LoanDto> CreateLoanAsync(CreateLoanDto dto, CancellationToken cancellationToken = default)

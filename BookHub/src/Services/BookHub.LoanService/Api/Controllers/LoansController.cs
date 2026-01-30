@@ -40,7 +40,8 @@ public class LoansController(ILoanService loanService) : ControllerBase
     [HttpGet("overdue")]
     public async Task<ActionResult<IEnumerable<LoanDto>>> GetOverdue(CancellationToken cancellationToken)
     {
-        return StatusCode(501, "Not implemented");
+        var loans = await loanService.GetOverdueLoansAsync(cancellationToken);
+        return Ok(loans);
     }
 
     [HttpPost]

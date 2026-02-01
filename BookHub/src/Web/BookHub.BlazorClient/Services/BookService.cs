@@ -15,7 +15,6 @@ public class BookService : IBookService
     public async Task<IEnumerable<BookDto>> GetAllBooksAsync()
     {
         var response = await _httpClient.GetFromJsonAsync<IEnumerable<BookDto>>("api/books");
-        Console.WriteLine(response);
         return response ?? Enumerable.Empty<BookDto>();
     }
 

@@ -1,6 +1,45 @@
-@page "/books/{Id:guid}"
+﻿@page "/books/{Id:guid}"
+@inject IBookService BookService
+@inject AuthStateProvider AuthState
+@inject ILoanService LoanService
+@implements IDisposable
+
 
 <PageTitle>Detail du livre - BookHub</PageTitle>
+
+
+@if (IsLoading)
+{
+    <div class="py-5 text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+        </div>
+    </div>
+}
+
+@if (Book != null)
+{
+    <BookCard Book="Book" />
+    @if (Book.IsAvailable)
+    {
+        <button @onclick="HandleLoan">Emprunter</button>
+    }
+
+    @if (AuthState.IsAdmin)
+    {
+        <LoanHistory Loans="Loans"/>
+    }
+}
+
+
+@if (IsError)
+{
+    <div class="alert alert-error">
+        Une erreur est survenue.
+    </div>
+}
+
+
 
 <a href="/books" class="btn btn-secondary">
     <i class="bi bi-arrow-left"></i> Retour au catalogue
@@ -9,4 +48,54 @@
 @code {
     [Parameter]
     public Guid Id { get; set; }
+
+    private BookDto? Book { get; set; }
+    private List<LoanDto> Loans { get; set; }
+    private bool IsLoading { get; set; } = false;
+    private bool IsError { get; set; } = false;
+    private bool IsAdmin { get; set; } = false;
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthState.OnChange += StateHasChanged;
+        await LoadBook();
+
+        if (AuthState.IsAdmin)
+        {
+            var loans = await LoanService.GetAllByBookId(Id);
+            Loans = [.. loans];
+        }
+    }
+
+    public void Dispose()
+    {
+        AuthState.OnChange -= StateHasChanged;
+    }
+
+    private async Task LoadBook()
+    {
+        IsLoading = true;
+        try
+        {
+            Book = await BookService.GetBookByIdAsync(Id);
+        }
+        catch (Exception ex)
+        {
+            IsError = true;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    public async Task HandleLoan()
+    {
+        var loan = new CreateLoanDto(AuthState.CurrentUser.Id, Id);
+
+        await LoanService.CreateLoanAsync(loan);
+
+    }
 }

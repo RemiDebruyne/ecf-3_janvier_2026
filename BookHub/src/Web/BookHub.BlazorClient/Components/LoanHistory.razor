@@ -1,0 +1,41 @@
+﻿<table class="table-striped table-hover table">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>User Email</th>
+            <th>Book Title</th>
+            <th>Loan Date</th>
+            <th>Due Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Loans is not null && Loans.Any())
+        {
+            @foreach (var loan in Loans)
+            {
+                <tr>
+                    <td>@loan.Id</td>
+                    <td>@loan.UserEmail</td>
+                    <td>@loan.BookTitle</td>
+                    <td>@loan.LoanDate.ToString("yyyy-MM-dd")</td>
+                    <td>@loan.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td>@loan.Status</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="6" class="text-muted text-center">
+                    No loans found
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter]
+    public List<LoanDto> Loans { get; set; } = [];
+}

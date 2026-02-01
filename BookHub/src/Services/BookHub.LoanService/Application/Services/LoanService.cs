@@ -16,6 +16,7 @@ public interface ILoanService
     Task<LoanDto?> ReturnLoanAsync(Guid id, CancellationToken cancellationToken = default);
     Task<LoanDto?> GetActiveByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default);
     Task<int> GetActiveLoansCountByUserAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<IEnumerable<LoanDto>> GetAllByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default);
 }
 
 public class LoanService(
@@ -97,6 +98,13 @@ public class LoanService(
         return await repository.GetActiveLoansCountByUserAsync(userId, cancellationToken);
     }
 
+    public async Task<IEnumerable<LoanDto>> GetAllByBookIdAsync(Guid bookId, CancellationToken cancellationToken = default)
+    {
+        var loans = await repository.GetAllByBookIdAsync(bookId, cancellationToken);
+
+        return loans.Select(MapToDto);
+    }
+
     private static LoanDto MapToDto(Loan loan) => new(
         loan.Id,
         loan.UserId,
@@ -109,5 +117,6 @@ public class LoanService(
         (Shared.DTOs.LoanStatus)(int)loan.Status,
         loan.IsOverdue ? loan.CalculatePenalty() : loan.PenaltyAmount
     );
+
 
 }

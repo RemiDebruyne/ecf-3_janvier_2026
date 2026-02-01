@@ -75,4 +75,12 @@ public class LoanRepository : ILoanRepository
         await _context.SaveChangesAsync(cancellationToken);
         return loan;
     }
+
+    public async Task<IEnumerable<Loan>> GetAllByBookIdAsync(Guid bookid, CancellationToken cancellationToken = default)
+    {
+        return await _context.Loans
+            .Where(loan => loan.BookId == bookid)
+            .OrderBy(loan => loan.LoanDate)
+            .ToListAsync(cancellationToken);
+    }
 }

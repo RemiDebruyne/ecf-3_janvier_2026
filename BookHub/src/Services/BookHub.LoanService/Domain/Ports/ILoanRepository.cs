@@ -13,4 +13,5 @@ public interface ILoanRepository
     Task<int> GetActiveLoansCountByUserAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<Loan> AddAsync(Loan loan, CancellationToken cancellationToken = default);
     Task<Loan> UpdateAsync(Loan loan, CancellationToken cancellationToken = default);
+    Task<IEnumerable<Loan>> GetAllByBookIdAsync(Guid bookid, CancellationToken cancellationToken = default);
 }

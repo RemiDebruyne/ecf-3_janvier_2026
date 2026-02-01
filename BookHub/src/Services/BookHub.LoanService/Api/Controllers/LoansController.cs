@@ -1,5 +1,6 @@
 using BookHub.LoanService.Application.Services;
 using BookHub.Shared.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookHub.LoanService.Api.Controllers;
@@ -51,5 +52,14 @@ public class LoansController(ILoanService loanService) : ControllerBase
         var loan = await loanService.ReturnLoanAsync(id, cancellationToken);
 
         return Ok(loan);
+    }
+
+    [HttpGet("books/{id:guid}")]
+    [Authorize(Roles = "Admin")]
+
+    public async Task<ActionResult<IEnumerable<LoanDto>>> GetByBookId(Guid id, CancellationToken cancellationToken)
+    {
+        var loans = await loanService.GetAllByBookIdAsync(id, cancellationToken);
+        return Ok(loans);
     }
 }
